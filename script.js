@@ -60,6 +60,12 @@ function initializeHomepageEnhancements() {
     
     // Initialize CTA button functionality
     initializeCTAButtons();
+    
+    // Initialize mobile slide button
+    initializeMobileSlideButton();
+    
+    // Initialize mobile date display
+    initializeMobileDateDisplay();
 }
 
 // Statistics counter animation
@@ -104,6 +110,102 @@ function initializeStatisticsCounter() {
             }
         });
     }
+}
+
+// Mobile Slide Button Functionality
+function initializeMobileSlideButton() {
+    const slideButton = document.getElementById('mobileSlideButton');
+    if (!slideButton) return;
+    
+    let isSliding = false;
+    let startX = 0;
+    let currentX = 0;
+    let slideThreshold = 150; // Distance to slide to trigger navigation
+    
+    // Touch events for mobile
+    slideButton.addEventListener('touchstart', function(e) {
+        startX = e.touches[0].clientX;
+        isSliding = true;
+        slideButton.classList.add('sliding');
+    });
+    
+    slideButton.addEventListener('touchmove', function(e) {
+        if (!isSliding) return;
+        currentX = e.touches[0].clientX;
+        const diff = currentX - startX;
+        
+        if (diff > 0) { // Only allow sliding to the right
+            const slideProgress = Math.min(diff / slideThreshold, 1);
+            const handleTranslateX = slideProgress * (slideButton.offsetWidth - 70);
+            slideButton.querySelector('.slide-handle').style.transform = `translateX(${handleTranslateX}px)`;
+        }
+    });
+    
+    slideButton.addEventListener('touchend', function(e) {
+        if (!isSliding) return;
+        isSliding = false;
+        
+        const diff = currentX - startX;
+        if (diff >= slideThreshold) {
+            // Successfully slid to the right - navigate to contact page
+            slideButton.style.background = 'linear-gradient(135deg, #28a745, #20c997)';
+            slideButton.querySelector('.slide-text').textContent = 'Contacting...';
+            
+            setTimeout(() => {
+                window.location.href = 'contact.html';
+            }, 500);
+        } else {
+            // Reset button state
+            slideButton.classList.remove('sliding');
+            slideButton.querySelector('.slide-handle').style.transform = 'translateX(0)';
+        }
+    });
+    
+    // Mouse events for desktop testing
+    slideButton.addEventListener('mousedown', function(e) {
+        startX = e.clientX;
+        isSliding = true;
+        slideButton.classList.add('sliding');
+    });
+    
+    slideButton.addEventListener('mousemove', function(e) {
+        if (!isSliding) return;
+        currentX = e.clientX;
+        const diff = currentX - startX;
+        
+        if (diff > 0) {
+            const slideProgress = Math.min(diff / slideThreshold, 1);
+            const handleTranslateX = slideProgress * (slideButton.offsetWidth - 70);
+            slideButton.querySelector('.slide-handle').style.transform = `translateX(${handleTranslateX}px)`;
+        }
+    });
+    
+    slideButton.addEventListener('mouseup', function(e) {
+        if (!isSliding) return;
+        isSliding = false;
+        
+        const diff = currentX - startX;
+        if (diff >= slideThreshold) {
+            slideButton.style.background = 'linear-gradient(135deg, #28a745, #20c997)';
+            slideButton.querySelector('.slide-text').textContent = 'Contacting...';
+            
+            setTimeout(() => {
+                window.location.href = 'contact.html';
+            }, 500);
+        } else {
+            slideButton.classList.remove('sliding');
+            slideButton.querySelector('.slide-handle').style.transform = 'translateX(0)';
+        }
+    });
+    
+    // Reset button state when mouse leaves
+    slideButton.addEventListener('mouseleave', function() {
+        if (isSliding) {
+            isSliding = false;
+            slideButton.classList.remove('sliding');
+            slideButton.querySelector('.slide-handle').style.transform = 'translateX(0)';
+        }
+    });
 }
 
 function animateCounter(element, target) {
@@ -185,8 +287,9 @@ function initializeTestimonialsCarousel() {
     const track = document.querySelector('.testimonials-track');
     if (!track) return;
     
-    // Get all testimonials
+    // Clone testimonials for seamless loop
     const testimonials = track.querySelectorAll('.testimonial-card');
+    const firstTestimonial = testimonials[0];
     
     // Add smooth scrolling effect
     track.style.transition = 'transform 0.5s ease';
@@ -449,49 +552,123 @@ function initializeLanguageSwitching() {
         }
         
         // Update all elements with data attributes
-                        const elements = document.querySelectorAll('[data-fr][data-en]');
-                console.log(`Found ${elements.length} translatable elements`);
-                elements.forEach(element => {
-                    if (lang === 'fr') {
-                        element.textContent = element.getAttribute('data-fr');
-                    } else {
-                        element.textContent = element.getAttribute('data-en');
+        const elements = document.querySelectorAll('[data-fr][data-en]');
+        console.log(`Found ${elements.length} translatable elements`);
+        elements.forEach(element => {
+            if (lang === 'fr') {
+                element.textContent = element.getAttribute('data-fr');
+            } else {
+                element.textContent = element.getAttribute('data-en');
+            }
+        });
+        
+        // Special handling for testimonials to ensure they're visible
+        const testimonials = document.querySelectorAll('.testimonial-card');
+        const testimonialsSection = document.querySelector('.testimonials-section');
+        const testimonialsCarousel = document.querySelector('.testimonials-carousel');
+        const testimonialsTrack = document.querySelector('.testimonials-track');
+        
+        console.log(`Found ${testimonials.length} testimonial cards`);
+        console.log(`Testimonials section:`, testimonialsSection);
+        console.log(`Testimonials carousel:`, testimonialsCarousel);
+        console.log(`Testimonials track:`, testimonialsTrack);
+        
+        // Ensure testimonials section is visible
+        if (testimonialsSection) {
+            testimonialsSection.style.display = 'block';
+            testimonialsSection.style.visibility = 'visible';
+            testimonialsSection.style.opacity = '1';
+        }
+        
+        // Ensure carousel is visible
+        if (testimonialsCarousel) {
+            testimonialsCarousel.style.display = 'block';
+            testimonialsCarousel.style.visibility = 'visible';
+            testimonialsCarousel.style.opacity = '1';
+        }
+        
+        // Ensure track is visible
+        if (testimonialsTrack) {
+            testimonialsTrack.style.display = 'flex';
+            testimonialsTrack.style.visibility = 'visible';
+            testimonialsTrack.style.opacity = '1';
+        }
+        
+        // Ensure all testimonial cards are visible
+        testimonials.forEach(testimonial => {
+            testimonial.style.display = 'block';
+            testimonial.style.visibility = 'visible';
+            testimonial.style.opacity = '1';
+        });
+        
+        // Reinitialize testimonials carousel after language change
+        setTimeout(() => {
+            console.log('=== REINITIALIZING TESTIMONIALS ===');
+            
+            // Force show testimonials section
+            const testimonialsSection = document.querySelector('.testimonials-section');
+            if (testimonialsSection) {
+                testimonialsSection.style.cssText = 'display: block !important; visibility: visible !important; opacity: 1 !important;';
+                console.log('Testimonials section forced visible');
+            }
+            
+            // Force show carousel
+            const carousel = document.querySelector('.testimonials-carousel');
+            if (carousel) {
+                carousel.style.cssText = 'display: block !important; visibility: visible !important; opacity: 1 !important;';
+                console.log('Carousel forced visible');
+            }
+            
+            // Force show track
+            const track = document.querySelector('.testimonials-track');
+            if (track) {
+                track.style.cssText = 'display: flex !important; visibility: visible !important; opacity: 1 !important;';
+                console.log('Track forced visible');
+            }
+            
+            // Force show all testimonial cards
+            const cards = document.querySelectorAll('.testimonial-card');
+            cards.forEach((card, index) => {
+                card.style.cssText = 'display: block !important; visibility: visible !important; opacity: 1 !important;';
+                console.log(`Card ${index + 1} forced visible`);
+            });
+            
+            // Reinitialize functions if they exist
+            if (typeof initializeTestimonialsCarousel === 'function') {
+                console.log('Reinitializing testimonials carousel...');
+                initializeTestimonialsCarousel();
+            }
+            if (typeof initializeTestimonialsFadeVisibility === 'function') {
+                console.log('Reinitializing testimonials fade visibility...');
+                initializeTestimonialsFadeVisibility();
+            }
+            
+            // Update mobile date display with new language
+            if (typeof updateDate === 'function') {
+                console.log('Updating mobile date display with new language...');
+                updateDate();
+            }
+            
+            console.log('=== TESTIMONIALS REINITIALIZATION COMPLETE ===');
+            
+            // Check if testimonials are still missing and force restore them
+            setTimeout(() => {
+                const missingCards = document.querySelectorAll('.testimonial-card');
+                if (missingCards.length === 0) {
+                    console.log('WARNING: No testimonial cards found after reinitialization!');
+                    console.log('Attempting to restore testimonials...');
+                    
+                    // Force the testimonials section to be visible and check its content
+                    const section = document.querySelector('.testimonials-section');
+                    if (section) {
+                        section.innerHTML = section.innerHTML; // Force re-render
+                        console.log('Forced testimonials section re-render');
                     }
-                });
-                
-                // Special handling for testimonials to ensure they're all translated
-                const testimonialTexts = document.querySelectorAll('.testimonial-text[data-fr][data-en]');
-                const testimonialNames = document.querySelectorAll('.author-name[data-fr][data-en]');
-                const testimonialLocations = document.querySelectorAll('.author-location[data-fr][data-en]');
-                
-                console.log(`Found ${testimonialTexts.length} testimonial texts, ${testimonialNames.length} names, ${testimonialLocations.length} locations`);
-                
-                // Update testimonial texts
-                testimonialTexts.forEach(element => {
-                    if (lang === 'fr') {
-                        element.textContent = element.getAttribute('data-fr');
-                    } else {
-                        element.textContent = element.getAttribute('data-en');
-                    }
-                });
-                
-                // Update author names
-                testimonialNames.forEach(element => {
-                    if (lang === 'fr') {
-                        element.textContent = element.getAttribute('data-fr');
-                    } else {
-                        element.textContent = element.getAttribute('data-en');
-                    }
-                });
-                
-                // Update author locations
-                testimonialLocations.forEach(element => {
-                    if (lang === 'fr') {
-                        element.textContent = element.getAttribute('data-fr');
-                    } else {
-                        element.textContent = element.getAttribute('data-en');
-                    }
-                });
+                } else {
+                    console.log(`Found ${missingCards.length} testimonial cards after reinitialization`);
+                }
+            }, 500);
+        }, 200);
 
         // Update active language buttons (desktop)
         languageOptions.forEach(option => {
@@ -573,3 +750,59 @@ function initializeLanguageSwitching() {
         });
     }
 } 
+
+// Mobile Date Display Functionality
+function initializeMobileDateDisplay() {
+    console.log('Initializing mobile date display...');
+    const dateElement = document.getElementById('mobileDate');
+    if (!dateElement) {
+        console.error('Mobile date element not found!');
+        return;
+    }
+    
+    console.log('Mobile date element found:', dateElement);
+    
+    function updateDate() {
+        const now = new Date();
+        
+        // Get current language from session storage or default to French
+        const currentLang = sessionStorage.getItem('selectedLanguage') || 'fr';
+        
+        // Set locale based on language
+        const locale = currentLang === 'fr' ? 'fr-FR' : 'en-US';
+        
+        // Get full weekday name
+        const weekday = now.toLocaleDateString(locale, { weekday: 'long' });
+        
+        // Get month and day
+        const monthDay = now.toLocaleDateString(locale, { 
+            month: 'long', 
+            day: 'numeric' 
+        });
+        
+        // Create HTML with stacked layout
+        dateElement.innerHTML = `
+            <div class="date-weekday">${weekday}</div>
+            <div class="date-separator">───</div>
+            <div class="date-month-day">${monthDay}</div>
+        `;
+        
+        // Force visibility with inline styles
+        dateElement.style.display = 'block';
+        dateElement.style.visibility = 'visible';
+        dateElement.style.opacity = '1';
+        
+        console.log('Date updated to:', weekday, monthDay, 'Language:', currentLang);
+    }
+    
+    // Make updateDate function globally accessible
+    window.updateDate = updateDate;
+    
+    // Update date immediately
+    updateDate();
+    
+    // Update date every minute
+    setInterval(updateDate, 60000);
+    
+    console.log('Mobile date display initialized successfully');
+}
